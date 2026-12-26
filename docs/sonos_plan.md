@@ -175,7 +175,7 @@ playback.
 - Test the player on a computer against a fake speaker (a small HTTP server that answers these
   SOAP calls), including timeouts, errors, and changes made from the Sonos app.
 - The device's USB port carries no data, so there is no serial console. Updates go over Wi-Fi:
-  push to the fork with `git push fork local-build:main`, then Config Menu > Update Code, and
+  push to the fork with `git push fork main`, then Config Menu > Update Code, and
   press Select when prompted. Ask the user before pushing.
 - Avoid changing `boot.py`, `main.py`, `board.py` and startup code in `utils.py` beyond the state
   keys above. They keep the Config Menu working, which is the way back from a bad update. Never

@@ -125,9 +125,10 @@ The installed build points `update_code()` / `update_firmware()` at
 build, push to the fork and run **Update Code** on the Micro over normal Wi‑Fi:
 ```sh
 cd ~/src/litestream
+git switch main
 # edit .VERSION and code...
 git commit -am "..."
-git push fork <local-branch>:main
+git push fork main
 ```
 
 ## Files

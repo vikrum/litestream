@@ -71,5 +71,5 @@ The logo moves 1 pixel per frame. For a still image, the speed is `frame_ms` in
 `logo.bin` after changing it. An animated GIF moves at its own frame rate, 80 ms per frame at the
 fastest.
 
-To install it, bump `.VERSION`, commit, run `git push fork local-build:main`, then choose
+To install it, bump `.VERSION`, commit, run `git push fork main`, then choose
 Config Menu > Update Code on the Micro and press Select when it asks.
