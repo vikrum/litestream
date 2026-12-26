@@ -83,7 +83,7 @@ def main():
     frames, frame_ms = load_frames(args.image) if args.image else default_frames()
     # A still image still drifts, so it needs a frame rate too.
     if len(frames) == 1:
-        frame_ms = 100
+        frame_ms = 81  # The logo moves 1 pixel per frame: about 11.5 pixels a second with loop delays.
     inner = args.size - 2 * BORDER
     frames = [ImageOps.expand(ImageOps.contain(f, (inner, inner), Image.LANCZOS), BORDER, "black") for f in frames]
     w, h = frames[0].size
