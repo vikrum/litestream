@@ -41,8 +41,8 @@
             "github:vikrum/litestream/timemachine/screensaver.py"
         ],
         [
-            "logo.bin",
-            "github:vikrum/litestream/timemachine/logo.bin"
+            "clip.bin",
+            "github:vikrum/litestream/timemachine/clip.bin"
         ],
         [
             "classical.py",
