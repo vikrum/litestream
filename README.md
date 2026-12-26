@@ -10,18 +10,9 @@ Sonos support to the live music app. **Config Menu > Update Code** installs from
 ### Screensaver
 
 After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
-full-screen animation. Touch any control to get the show back. This is the one on the device:
+full-screen animation. Touch any control to get the show back. The device shows it in 16 colors.
 
-<img src="screensaver/stealie-16-colors.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull, in 16 colors">
-
-The other versions are in [`screensaver/`](screensaver). They have more than the 16 colors the
-player supports, so they need converting before they can go on the device:
-
-| `stealie-parade.gif` | `stealie-32-colors.gif` |
-|---|---|
-| <img src="screensaver/stealie-parade.gif" width="320" alt="The same parade in full color"> | <img src="screensaver/stealie-32-colors.gif" width="320" alt="The same parade in 32 colors"> |
-| **`electric-parade.gif`** | **`parade.gif`** |
-| <img src="screensaver/electric-parade.gif" width="320" alt="Skeletons marching under a tie-dye skull"> | <img src="screensaver/parade.gif" width="320" alt="A skeleton in a striped top hat above a row of dancing bears"> |
+<img src="screensaver/stealie-parade.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull">
 
 To use your own 160x128 GIF, see [tools/LOGO.md](tools/LOGO.md).
 

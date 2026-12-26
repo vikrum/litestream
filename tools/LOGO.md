@@ -4,11 +4,16 @@ The 160×128 player shows `timemachine/clip.bin` after 30 seconds of uninterrupt
 without control input. Larger displays skip the clip. A missing or invalid file disables
 the screensaver until restart. Playback uses MicroPython's native framebuf module.
 
-To rebuild the clip from a local GIF, run this from the repository root.
+To build a clip from a GIF, reduce it to 16 colors with ffmpeg and encode it. Run this from the
+repository root.
 
 ```sh
-uv run tools/make_clip.py screensaver/stealie-16-colors.gif
+ffmpeg -i screensaver/stealie-parade.gif -vf "split[a][b];[a]palettegen=max_colors=16:reserve_transparent=0[p];[b][p]paletteuse=dither=none" /tmp/clip.gif
+uv run tools/make_clip.py /tmp/clip.gif
 ```
+
+The colors come out slightly different from the current clip, which was made from
+`screensaver/stealie-16-colors.gif`. That file is in the git history, at commit `f153730`.
 
 Use 160×128 frames of equal duration with at most 16 distinct RGB565 colors across the
 animation. Only the binary goes into the device update. The current 100 frames take
