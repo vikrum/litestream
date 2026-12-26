@@ -34,10 +34,24 @@ device works as the remote control.
 2. Turn the **Year** knob to a room and press **Select**. The choice is remembered.
 3. Press **Play/Pause** to start the show there.
 
-The buttons work as usual, and the screen follows changes made in the Sonos app. With the screen
-off, Rewind and FFwd turn the room down or up. Starting a show replaces that room's Sonos queue,
-and shows from Plex can't play on Sonos. See
+The buttons work as usual, and the screen follows changes made in the Sonos app. Starting a show
+replaces that room's Sonos queue, and shows from Plex can't play on Sonos. See
 [Playing on Sonos](docs/interface_livemusic.md#playing-on-sonos) for the details.
+
+#### Volume
+
+1. Press the **Month** knob to turn the screen off. The music keeps playing.
+2. Press **FFwd** for louder or **Rewind** for quieter. Each press changes the room's volume by 3
+   out of 100. With the screen on, these buttons skip tracks instead.
+3. Turn any knob to bring the screen back. This can change the date at the top, but not the show
+   that is playing.
+
+The Sonos app works too, and the two can be mixed: the device always adjusts from the room's
+current volume. In a group, it changes only the room you picked, so use the app for the others.
+
+The device uses the speaker's local `RenderingControl` service on port 1400, without a Sonos
+account. To change the step size, edit `VOLUME_STEP` in
+[`timemachine/sonosPlayer.py`](timemachine/sonosPlayer.py).
 
 ## Firmware Compatibility
 
