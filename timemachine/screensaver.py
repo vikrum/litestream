@@ -112,6 +112,10 @@ class BouncingLogo:
         self.i_frame = (self.i_frame + 1) % len(self.frames)
 
 
+CLIP_DATA_START = 8 + 16 * 2  # Header and RGB565 palette.
+FRAME_BYTES = 160 * 128 // 2
+
+
 class Clip:
     """Stream tools/make_clip.py frames only while the player is idle."""
 
@@ -131,23 +135,17 @@ class Clip:
 
         self.file = f = open(self.path, "rb")
         magic, count, self.frame_ms = struct.unpack("<4sHH", f.read(8))
-        if magic != b"LSC1" or not 1 <= count <= 1000 or not 50 <= self.frame_ms <= 1000:
+        if magic != b"LSC2" or not 1 <= count <= 1000 or not 50 <= self.frame_ms <= 1000:
             raise ValueError("invalid clip header")
-        colors = bytearray(f.read(512))
-        self.palette = framebuf.FrameBuffer(colors, 256, 1, framebuf.RGB565)
-        self.offsets = [520 + count * 2]
-        for _ in range(count):
-            size = struct.unpack("<H", f.read(2))[0]
-            if not 0 < size <= 21000:
-                raise ValueError("invalid frame length")
-            self.offsets.append(self.offsets[-1] + size)
+        colors = bytearray(f.read(32))
+        self.palette = framebuf.FrameBuffer(colors, 16, 1, framebuf.RGB565)
         f.seek(0, 2)
-        if f.tell() != self.offsets[-1]:
+        if f.tell() != CLIP_DATA_START + count * FRAME_BYTES:
             raise ValueError("wrong clip size")
-        # One extra byte lets inflate reach the checksum and detects oversized frames.
-        self.indices = bytearray(160 * 128 + 1)
+        f.seek(CLIP_DATA_START)
+        self.indices = bytearray(FRAME_BYTES)
         self.pixels = bytearray(160 * 128 * 2)
-        self.source = framebuf.FrameBuffer(self.indices, 160, 128, framebuf.GS8)
+        self.source = framebuf.FrameBuffer(self.indices, 160, 128, framebuf.GS4_HMSB)
         self.display = framebuf.FrameBuffer(self.pixels, 160, 128, framebuf.RGB565)
         self.period = count * self.frame_ms
         self.epoch = time.ticks_ms()
@@ -159,20 +157,15 @@ class Clip:
             self.file.close()
             self.file = None
         self.palette = self.source = self.display = None
-        self.indices = self.pixels = self.offsets = None
+        self.indices = self.pixels = None
         self.active = False
 
     def draw(self, i):
-        import deflate
-        import io
-
-        start = self.offsets[i]
-        self.file.seek(start)
-        # Buffer compressed bytes so inflate doesn't read flash one byte at a time.
-        data = self.file.read(self.offsets[i + 1] - start)
-        with deflate.DeflateIO(io.BytesIO(data), deflate.ZLIB, 12) as decoder:
-            if decoder.readinto(self.indices) != 160 * 128:
-                raise ValueError("bad frame")
+        # Read sequentially unless the loop wrapped or the player skipped frames.
+        if i != self.i_frame + 1:
+            self.file.seek(CLIP_DATA_START + i * FRAME_BYTES)
+        if self.file.readinto(self.indices) != FRAME_BYTES:
+            raise ValueError("short clip frame")
         # Native palette expansion preserves the byte order required by blit_buffer.
         self.display.blit(self.source, 0, 0, -1, self.palette)
         tm.init_screen()
