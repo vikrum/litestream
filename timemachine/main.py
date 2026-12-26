@@ -120,8 +120,9 @@ def update_code():
     tm.write("code", 0, 40 + tm.pfont_med.HEIGHT, tm.pfont_med, tm.RED)
 
     try:
-        base_url = "github:eichblatt/litestream/timemachine/package.json"
-        version = "releases" if not utils.is_dev_box() else "dev"
+        base_url = "github:vikrum/litestream/timemachine/package.json"
+        # Fork's default branch is "main"; dev mode can target a "dev" branch if created.
+        version = "main" if not utils.is_dev_box() else "dev"
         target = "test_download"
         print(f"Installing from {base_url}, version {version}, target {target}")
         mip.install(base_url, version=version, target=target)
@@ -168,6 +169,17 @@ def choose_main_app():
     return main_app
 
 
+def show_build_info():
+    # __file__ shows which copy is running, eg. /lib/main.py or /remote/main.py (mpremote mount)
+    print(f"Local build {utils.get_software_version()}, running from {__file__}")
+    tm.clear_screen()
+    tm.write("Local build", 0, 0, tm.pfont_small, tm.PURPLE)
+    tm.write(utils.get_software_version(), 0, 25, tm.pfont_small, tm.WHITE, show_end=1)
+    tm.write(__file__, 0, 50, tm.pfont_small, tm.WHITE, show_end=1)
+    tm.write("Stop to exit", 0, 100, tm.pfont_small, tm.YELLOW)
+    tm.poll_for_button(tm.pStop, timeout=60)
+
+
 def reconfigure():
     tm.tft.on()
     tm.clear_screen()
@@ -188,6 +200,7 @@ def reconfigure():
         "Calibrate Screen",
         "Factory Reset",
         "Dev Mode",
+        "Build Info",
     ]
     if utils.is_dev_box():
         config_choices.append("Choose App")
@@ -220,6 +233,8 @@ def reconfigure():
         dev_mode = choose_dev_mode()
     elif choice == "Choose App":
         main_app = choose_main_app()
+    elif choice == "Build Info":
+        show_build_info()
     return choice
 
 

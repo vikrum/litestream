@@ -887,8 +887,8 @@ def update_firmware():
     if is_dev_box():
         branch = "dev"
     else:
-        branch = "releases"
-    server_path = "https://raw.githubusercontent.com/eichblatt/litestream"
+        branch = "main"
+    server_path = "https://raw.githubusercontent.com/vikrum/litestream"
     sha_url = f"{server_path}/{branch}/MicropythonFirmware/{release_to_download}/micropython.sha"
     micropython_url = f"{server_path}/{branch}/MicropythonFirmware/{release_to_download}/micropython.bin"
 
