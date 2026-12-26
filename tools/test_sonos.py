@@ -252,6 +252,33 @@ class SonosTest(unittest.TestCase):
         self.assertEqual([t for _, t in self.speaker.queue], ["Other"])
         self.assertTrue(self.player.is_playing())
 
+    def test_failed_clear_leaves_existing_queue_alone(self):
+        previous = [("https://example.com/old.mp3", "Old")]
+        self.speaker.queue = previous.copy()
+        self.speaker.errors["RemoveAllTracksFromQueue"] = 701
+        self.player.set_playlist(NAMES, URLS)
+        self.player.play()
+        self.pump(until=self.player.is_stopped)
+        self.assertEqual(self.actions(), ["RemoveAllTracksFromQueue"])
+        self.assertEqual(self.speaker.queue, previous)
+        self.assertFalse(self.player.queue_ready)
+        self.assertEqual(self.shown[-1][0], "Sonos error 701")
+
+    def test_stop_before_queue_selection_then_play(self):
+        self.player.set_playlist(NAMES, URLS)
+        self.player.play()
+        self.pump(
+            until=lambda: self.player.request is None
+            and self.player.commands
+            and self.player.commands[0][1] == "SetAVTransportURI"
+        )
+        self.player.stop()
+        self.player.play()
+        self.pump(until=lambda: self.speaker.state == "PLAYING")
+        self.assertEqual(self.speaker.uri, "x-rincon-queue:RINCON_A#0")
+        self.assertEqual([url for url, _ in self.speaker.queue], self.player.playlist)
+        self.assertTrue(self.player.queue_ready)
+
     def test_quick_stop_and_play_queues_once(self):
         self.speaker.delay = 0.05
         self.player.set_playlist(NAMES, URLS)

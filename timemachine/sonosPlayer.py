@@ -323,7 +323,7 @@ class SonosPlayer:
         self.request = None
         self.done = None  # Handles the reply to self.request
         self.commands = []  # Waiting to be sent: (service, action, args, done)
-        self.queue_ready = False  # The speaker has the whole playlist
+        self.queue_ready = False  # The speaker has the whole playlist and has selected the queue
         self.starts = 0  # Counts playlists sent, to ignore replies meant for an earlier one
         self.changes = 0  # Counts our commands, to ignore a status that was asked for before one
         self.poll_changes = 0
@@ -500,8 +500,11 @@ class SonosPlayer:
         # Queue everything before starting, because a speaker that is buffering takes seconds per command.
         for i in range(self.ntracks):
             self.add_track(i)
-        self.commands[-1] = self.commands[-1][:3] + (lambda request: self.on_queue_ready(request, start),)
-        self.start_track(select_queue=True)
+        uri = f"x-rincon-queue:{self.room['coordinator']}#0"
+        args = (("InstanceID", 0), ("CurrentURI", uri), ("CurrentURIMetaData", ""))
+        self.send("AVTransport", "SetAVTransportURI", args, lambda request: self.on_queue_ready(request, start))
+        self.transport("SetPlayMode", NewPlayMode="NORMAL")  # Not shuffled
+        self.start_track()
 
     def add_track(self, i):
         # The arguments must be in this order, which a ** dictionary does not promise.
@@ -515,12 +518,8 @@ class SonosPlayer:
         )
         self.send("AVTransport", "AddURIToQueue", args)
 
-    def start_track(self, select_queue=False):
+    def start_track(self):
         zero = ("InstanceID", 0)
-        if select_queue:
-            uri = f"x-rincon-queue:{self.room['coordinator']}#0"
-            self.send("AVTransport", "SetAVTransportURI", (zero, ("CurrentURI", uri), ("CurrentURIMetaData", "")))
-            self.transport("SetPlayMode", NewPlayMode="NORMAL")  # Not shuffled
         self.waiting_since = time.ticks_ms()
         self.send("AVTransport", "Seek", (zero, ("Unit", "TRACK_NR"), ("Target", self.current_track + 1)))
         self.transport("Play", Speed=1)
@@ -545,7 +544,7 @@ class SonosPlayer:
         print(f"Sonos {request.action}: error {code}")
         # Playback can't go on without these. The others fail when there is nothing to do, eg. 701 for
         # pausing a stopped speaker, and the next status shows what is really going on.
-        if request.action in ("AddURIToQueue", "SetAVTransportURI", "Seek", "Play"):
+        if request.action in ("RemoveAllTracksFromQueue", "AddURIToQueue", "SetAVTransportURI", "Seek", "Play"):
             self.queue_ready = False
             self.give_up(f"Sonos error {code}")
 
