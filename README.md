@@ -38,7 +38,9 @@ account. To change the step size, edit `VOLUME_STEP` in
 ### Screensaver
 
 After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
-full-screen animation. Touch any control to get the show back. The device shows it in 16 colors.
+full-screen animation. Touch any control to get the show back. 
+
+Yes, terrible ai slop. Look at the knees!
 
 <img src="screensaver/stealie-parade.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull">
 
