@@ -7,15 +7,6 @@ This is [vikrum/litestream](https://github.com/vikrum/litestream), a fork of
 [eichblatt/litestream](https://github.com/eichblatt/litestream). It adds a screensaver and
 Sonos support to the live music app. **Config Menu > Update Code** installs from this fork.
 
-### Screensaver
-
-After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
-full-screen animation. Touch any control to get the show back. The device shows it in 16 colors.
-
-<img src="screensaver/stealie-parade.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull">
-
-To use your own 160x128 GIF, see [tools/LOGO.md](tools/LOGO.md).
-
 ### Sonos Support
 
 Play shows on a Sonos room on the same network. The speaker streams the show itself, and the
@@ -43,6 +34,16 @@ current volume. In a group, it changes only the room you picked, so use the app 
 The device uses the speaker's local `RenderingControl` service on port 1400, without a Sonos
 account. To change the step size, edit `VOLUME_STEP` in
 [`timemachine/sonosPlayer.py`](timemachine/sonosPlayer.py).
+
+### Screensaver
+
+After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
+full-screen animation. Touch any control to get the show back. The device shows it in 16 colors.
+
+<img src="screensaver/stealie-parade.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull">
+
+To use your own 160x128 GIF, see [tools/LOGO.md](tools/LOGO.md).
+
 
 ## Firmware Compatibility
 
