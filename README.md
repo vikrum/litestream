@@ -1,6 +1,50 @@
 # litestream
 Time Machine live music streaming for microcontroller
 
+## About This Fork
+
+This is [vikrum/litestream](https://github.com/vikrum/litestream), a fork of
+[eichblatt/litestream](https://github.com/eichblatt/litestream). It adds a screensaver and
+Sonos support to the live music app. **Config Menu > Update Code** installs from this fork.
+
+### Sonos Support
+
+Play shows on a Sonos room on the same network. The speaker streams the show itself, and the
+device works as the remote control.
+
+1. Hold **Stop** for about a second to list the rooms.
+2. Turn the **Year** knob to a room and press **Select**. The choice is remembered.
+3. Press **Play/Pause** to start the show there.
+
+The buttons work as usual, and the screen follows changes made in the Sonos app. Starting a show
+replaces that room's Sonos queue, and shows from Plex can't play on Sonos. See
+[Playing on Sonos](docs/interface_livemusic.md#playing-on-sonos) for the details.
+
+#### Volume
+
+1. Press the **Month** knob to turn the screen off. The music keeps playing.
+2. Press **FFwd** for louder or **Rewind** for quieter. Each press changes the room's volume by 3
+   out of 100. With the screen on, these buttons skip tracks instead.
+3. Turn any knob to bring the screen back. This can change the date at the top, but not the show
+   that is playing.
+
+The Sonos app works too, and the two can be mixed: the device always adjusts from the room's
+current volume. In a group, it changes only the room you picked, so use the app for the others.
+
+The device uses the speaker's local `RenderingControl` service on port 1400, without a Sonos
+account. To change the step size, edit `VOLUME_STEP` in
+[`timemachine/sonosPlayer.py`](timemachine/sonosPlayer.py).
+
+### Screensaver
+
+After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
+full-screen animation. Touch any control to get the show back. The device shows it in 16 colors.
+
+<img src="screensaver/stealie-parade.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull">
+
+To use your own 160x128 GIF, see [tools/LOGO.md](tools/LOGO.md).
+
+
 ## Firmware Compatibility
 
 If Classical requires firmware features missing from the device, an on-screen

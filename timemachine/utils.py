@@ -43,7 +43,7 @@ STOP_CHAR = "$StoP$"
 #
 
 
-def select_option(message, choices, mask=None, show_end=-3, option_show_end=1):
+def select_option(message, choices, mask=None, show_end=-3, option_show_end=1, return_index=False):
     if len(choices) == 0:
         return ""
     pSelect_old = True
@@ -100,7 +100,7 @@ def select_option(message, choices, mask=None, show_end=-3, option_show_end=1):
                     tm.write(choices[s], 0, y0, pfont_small, text_color, background=background, show_end=False)
                     y0 += text_height
             if tm.poll_for_button(tm.pStop, timeout=0.05):
-                return "_CANCEL"
+                return None if return_index else "_CANCEL"
         choice = choices[step]
         print(f"step is now {step}. Choice: {choice}")
     finally:
@@ -108,7 +108,7 @@ def select_option(message, choices, mask=None, show_end=-3, option_show_end=1):
         tm.y._range_mode = incoming_ranges[2]
         tm.y._min_val, tm.y._max_val = incoming_bounds[2]
     time.sleep(0.6)
-    return choice
+    return step if return_index else choice
 
 
 def select_multiple_options(message, choices, mask=None):
@@ -1107,12 +1107,14 @@ def load_livemusic_state(state_path):
             selected_collection = collection_list[0]
         selected_tape_id = state.get("selected_tape_id", "unknown")
         volume = state.get("volume", 11)
+        sonos_room = state.get("sonos_room")  # None to play on this device
         state = {
             "collection_list": collection_list,
             "selected_date": selected_date,
             "selected_collection": selected_collection,
             "selected_tape_id": selected_tape_id,
             "volume": volume,
+            "sonos_room": sonos_room,
         }
     else:
         collection_list = ["GratefulDead"]
@@ -1126,6 +1128,7 @@ def load_livemusic_state(state_path):
             "selected_collection": selected_collection,
             "selected_tape_id": selected_tape_id,
             "volume": volume,
+            "sonos_room": None,
         }
         write_json(state, state_path)
     return state

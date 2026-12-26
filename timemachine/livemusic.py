@@ -392,7 +392,82 @@ def audio_pump(player, Nmax=1, fill_level=0.95):
     # return buffer_level
 
 
-def main_loop(player, coll_dict, state):
+def make_player(state, local_player):
+    """Return the player for the saved output. Without a Sonos room, that is the local player."""
+    saved = state.get("sonos_room")
+    if not saved:
+        return local_player
+    tm.clear_screen()
+    tm.write("Looking for Sonos", 0, 0, pfont_small, tm.YELLOW, show_end=-3)
+    try:
+        import sonosPlayer
+
+        room = sonosPlayer.find_saved_room(saved)
+        if room is not None:
+            return sonosPlayer.SonosPlayer(room, callbacks={"display": display_tracks})
+        print(f"Sonos room {saved} not found")
+    except Exception as e:  # An error here would come back at every start.
+        print(f"Unable to use Sonos: {e}")
+    tm.clear_screen()
+    tm.write("Sonos room not found. Playing on this device", 0, 0, pfont_small, tm.YELLOW, show_end=-4)
+    time.sleep(3)
+    return local_player
+
+
+def enter_sonos_address():
+    """Type the address of any speaker, for networks where the search does not work."""
+    knobs = [(k, k._min_val, k._max_val, k._value) for k in (tm.m, tm.d, tm.y)]
+    try:
+        return utils.select_chars("Speaker IP address", "Select each digit, then press Stop").strip()
+    finally:
+        for k, min_val, max_val, value in knobs:
+            k._min_val, k._max_val, k._value = min_val, max_val, value
+
+
+def choose_output(player, state, local_player):
+    """Menu to pick this device or a Sonos room. Returns the player to use, with the same show loaded."""
+    import sonosPlayer
+
+    this_device = "This device"
+    enter_address = "Enter IP address"
+    address = None
+    while True:
+        tm.clear_screen()
+        tm.write("Looking for Sonos rooms", 0, 0, pfont_small, tm.YELLOW, show_end=-3)
+        try:
+            rooms = sonosPlayer.find_rooms(address)
+        except OSError as e:
+            print(f"Sonos search failed: {e}")
+            rooms = []
+        while not tm.pStop.value():  # Stop also cancels the menu, so wait until it is released.
+            time.sleep(0.1)
+        time.sleep(0.1)
+        now = this_device if player is local_player else player.room["name"]
+        found = "" if rooms else "No Sonos found. "
+        choices = [this_device] + [room["name"] for room in rooms] + [enter_address]
+        i = utils.select_option(f"{found}Play on. Now: {now}", choices, return_index=True)
+        if i != len(choices) - 1:
+            break
+        address = enter_sonos_address() or None
+        time.sleep(0.5)
+
+    if i is None:  # Cancelled
+        return player
+    if i == 0:
+        new_player = local_player
+        state["sonos_room"] = None
+    else:
+        room = rooms[i - 1]
+        new_player = sonosPlayer.SonosPlayer(room, callbacks={"display": display_tracks})
+        state["sonos_room"] = {"uid": room["uid"], "name": room["name"], "ip": room["ip"]}
+    utils.save_state(state)
+    for name in ("playlist", "tracklist", "ntracks", "current_track", "next_track"):
+        setattr(new_player, name, getattr(player, name))
+    print(f"Output is now {choices[i]}")
+    return new_player
+
+
+def main_loop(player, coll_dict, state, local_player):
     year_old = -1
     month_old = -1
     day_old = -1
@@ -413,6 +488,8 @@ def main_loop(player, coll_dict, state):
     play_pause_press_time = 0
     date_changed_time = 0
     power_press_time = 0
+    stop_press_time = 0
+    menu_closed = False
     resume_playing = -1
     resume_playing_delay = 1000
     ntape = 0
@@ -434,8 +511,14 @@ def main_loop(player, coll_dict, state):
         elif time.ticks_diff(time.ticks_ms(), tm.screen_on_time) > (20 * 60_000):
             tm.power(0)
 
-        if SAVER.update(player):  # Before the handlers below, which draw over the restored screen.
-            if key_date == selected_date:
+        if player is not local_player and player.state_changed:  # Someone used the Sonos app, or an error.
+            player.state_changed = False
+            if not SAVER.active:
+                update_display(player)
+
+        if SAVER.update(player) or menu_closed:  # Before the handlers below, which draw over the restored screen.
+            menu_closed = False
+            if key_date == selected_date and selected_vcs:
                 redraw_screen(player, key_date, selected_vcs, 1, state["selected_collection"], selected_date)
             else:
                 nshows = len(get_shows(coll_dict, key_date))
@@ -469,11 +552,23 @@ def main_loop(player, coll_dict, state):
             if pStop_old:
                 print("Stop DOWN")
             else:
+                stop_press_time = time.ticks_ms()
                 if tm.power():
                     tm.screen_on()
                     if player.stop():
                         tm.clear_bbox(playpause_bbox)
                 print("Stop UP")
+
+        if (not tm.pStop.value()) and tm.power():  # long press Stop
+            if time.ticks_diff(time.ticks_ms(), stop_press_time) > 1_000:
+                print("                 Longpress of stop")
+                resume_playing = -1
+                player = choose_output(player, state, local_player)
+                pStop_old = pSelect_old = 1
+                tm.label_soft_knobs("Month", "Day", "Year")
+                SAVER.touch()  # The menu may have taken longer than the idle time.
+                menu_closed = True
+                continue
 
         buffer_fill = audio_pump(player, fill_level=0.3)
         # buffer_fill = player.audio_pump()
@@ -494,6 +589,8 @@ def main_loop(player, coll_dict, state):
                 if tm.power():
                     if tm.screen_state():
                         player.rewind()
+                    elif player is not local_player:
+                        player.change_volume(-1)
                     else:
                         player.set_volume(max(player.get_volume() - 1, 5))
                         state["volume"] = player.get_volume()
@@ -511,6 +608,8 @@ def main_loop(player, coll_dict, state):
                 if tm.power():
                     if tm.screen_state():
                         player.ffwd()
+                    elif player is not local_player:
+                        player.change_volume(1)
                     else:
                         try:
                             player.set_volume(player.get_volume() + 1)
@@ -1139,7 +1238,7 @@ def run():
         #    return -1
         player = audioPlayer.AudioPlayer(callbacks={"display": display_tracks}, debug=False)
         player.set_volume(state.get("volume", 11))
-        main_loop(player, coll_dict, state)
+        main_loop(make_player(state, player), coll_dict, state, local_player=player)
     except OSError as e:
         msg = f"livemusic: {e}"
         if isinstance(e, OSError) and "ECONNABORTED" in msg:

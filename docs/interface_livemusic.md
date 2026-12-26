@@ -128,6 +128,13 @@ The Stop button halts all playback.
 - During playback: Stops the music and returns to the beginning of the current show
 - When stopped: Does nothing
 
+**Long Press** (about 1 second):
+
+- Opens a menu to choose where the music plays: this device, or a Sonos room on the same network
+- Press Play/Pause afterwards to start the show there. The choice is remembered.
+
+See [Playing on Sonos](#playing-on-sonos).
+
 ### Power (Menu)
 
 The Power button controls the screen display and provides access to configuration options.
@@ -201,6 +208,16 @@ The Time Machine live music interface operates within several distinct contexts 
 
 These contexts determine how the interface responds to user inputs, creating a coherent navigation system through the live music archive that adapts based on the current state and user focus.
 
+## Playing on Sonos
+
+Hold **Stop** for about a second, turn the Year knob to a room, and press **Select**. If no room is found, choose "Enter IP address" and type the address of any Sonos speaker.
+
+- The speaker downloads the show itself. The buttons work as usual, and the screen follows changes made in the Sonos app.
+- Starting a show replaces the Sonos queue of that room. If the room is grouped, the whole group plays.
+- With the screen off, Rewind and FFwd turn the room down or up a little from its current volume.
+- Shows from Plex can not play on Sonos.
+- If the room can't be found when the device starts, it plays on the device itself until the next start.
+
 ## Configuration Menu
 
 The Configuration Menu provides access to advanced settings and features of the Time Machine. 
@@ -265,5 +282,5 @@ This section contains a high-level description of the responses to button presse
 | [**Play/Pause**](#playpause) | Toggle play/pause | - | "Pause/Play" would be a better name for this button |
 | [**Rewind**](#rewind)     | Previous track | - | Lower the Volume when screen is off |
 | [**FFwd**](#ffwd)   | Next track | - | Increase the volume control when screen is off |
-| [**Stop**](#stop)   | Stop playback | - | Returns playback to beginning of the selected show |
+| [**Stop**](#stop)   | Stop playback | Choose the output (this device or Sonos) | Returns playback to beginning of the selected show |
 | [**Power**](#power-menu)  | Pause music and Toggle screen | Configure menu | Rotate any knob or press play to re-illuminate the screen |

@@ -1,8 +1,21 @@
 # Prompt: add Sonos output to the Time Machine Micro
 
 This file is a self-contained brief for a coding agent (or a person) picking the work up cold.
-Written 2026-12-25 against commit `cb47ad5` (`v2.3.1-vsn002`). Nothing here is built yet.
+Written 2026-12-25 against commit `cb47ad5` (`v2.3.1-vsn002`).
 Line numbers are left out on purpose; search for the names.
+
+**Status, 2026-12-26:** built in `v2.3.1-vsn007` as `timemachine/sonosPlayer.py`, and tested from a
+computer. Not yet tried on a Micro. Where the build differs from the plan below:
+
+- The room menu opens by holding Stop in play mode, not from the Config Menu.
+- Requests never block. `audio_pump()` moves one along at a time, so timeouts can be long.
+- The whole show is queued before Play. A speaker that is buffering takes seconds per command, so
+  adding tracks after starting is slower. 20 tracks took 0.5 s from a computer.
+- Volume uses `SetRelativeVolume`, from wherever the room is, and is not saved.
+- When Sonos gives up on a slow track, the player goes back to it, at most twice.
+- `https://phish.in` MP3 files are allowed too. All other hosts are refused, to protect the Plex token.
+
+Run the tests with `python3 tools/test_sonos.py`.
 
 ## Goal
 
@@ -48,6 +61,20 @@ network (<https://github.com/SoCo/SoCo>). Use it as the reference for the protoc
 4. Are there gaps between queued tracks? Listen to a pair that runs together.
 5. Does the queue show our track titles?
 6. Do resolved `ia######` addresses keep working for a whole show, if question 1 needs them?
+
+**Answers**, from a Sonos Amp with software 85.0 on 2026-12-26:
+
+1. Yes, it follows the 302.
+2. Yes, Ogg Vorbis plays. So does MP3, but it is not needed.
+3. Both work. We send the URLs as they are, with `https://`.
+4. The queue moves on by itself, with no buffering state in between. Whether there is a short
+   audible gap was not established.
+5. Yes, including accents, `&` and `<`.
+6. Not needed.
+
+Also seen: a missing file is skipped within a second. When archive.org was slow (16 s to the first
+byte), Sonos gave up on the track after about 10 s and went to the next one. `TrackDuration` is
+always 0 for these files. At the end of the queue the state is STOPPED and the track is 1.
 
 ## Phase 0: test from a computer
 
