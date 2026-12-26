@@ -2,19 +2,21 @@
 
 The 160×128 player shows `timemachine/clip.bin` after 30 seconds of uninterrupted playback
 without control input. Larger displays skip the clip. A missing or invalid file disables
-the screensaver until restart. Playback uses MicroPython's deflate and framebuf modules.
+the screensaver until restart. Playback uses MicroPython's native framebuf module.
 
 To rebuild the clip from a local GIF, run this from the repository root.
 
 ```sh
-uv run tools/make_clip.py stealie-parade.gif
+uv run tools/make_clip.py screensaver/stealie-16-colors.gif
 ```
 
-Use 160×128 frames of equal duration with at most 256 distinct RGB565 colors across the
+Use 160×128 frames of equal duration with at most 16 distinct RGB565 colors across the
 animation. Only the binary goes into the device update. The current 100 frames take
-918,295 bytes on disk. Playback uses one 20 KiB index buffer and one 40 KiB display
-buffer, plus temporary compressed data, decompression memory and metadata. Independent
-frames let the player skip ahead when the audio buffer runs low.
+1,024,040 bytes on disk. The LSC2 header contains the magic, frame count and frame
+duration in milliseconds (two little-endian uint16 values), followed by 16 big-endian
+RGB565 palette entries. Each frame packs two pixels per byte, left pixel first in the
+high nibble. Playback reuses a 10 KiB index buffer and a 40 KiB display buffer. The
+player can seek directly to any frame when the audio buffer runs low.
 
 To restore the old bouncing logo, set `USE_BOUNCING_LOGO` in `timemachine/screensaver.py`
 to `True` and replace both occurrences of `clip.bin` with `logo.bin` in
