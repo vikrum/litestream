@@ -7,7 +7,7 @@ the screensaver until restart. Playback uses MicroPython's native framebuf modul
 To rebuild the clip from a local GIF, run this from the repository root.
 
 ```sh
-uv run tools/make_clip.py stealie-16-colors.gif
+uv run tools/make_clip.py screensaver/stealie-16-colors.gif
 ```
 
 Use 160×128 frames of equal duration with at most 16 distinct RGB565 colors across the
