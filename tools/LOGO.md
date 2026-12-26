@@ -1,0 +1,51 @@
+# The bouncing logo: screen and image sizes
+
+After 30 seconds of playing with no input, `timemachine/screensaver.py` bounces the image in
+`timemachine/logo.bin` around the screen. Any button or knob brings the normal display back.
+
+## Screen
+
+| Screen | Pixels (width x height) | Area the logo uses |
+|---|---|---|
+| Small, 1.8" (this unit) | 160x128 | 160x128 |
+| Larger | 320x240 | 320x222; the Month/Day/Year labels take the bottom 18 rows |
+
+To tell them apart: only the larger screen has the words Month, Day and Year on yellow tabs
+along the bottom. The sizes are set in `timemachine/board.py`.
+
+## Logo
+
+The current logo is 64x64, including a 2-pixel black border, so the artwork is 60x60. The border
+erases the edge of the previous frame as the logo moves.
+
+Travel is the screen size minus the logo size. On the 160x128 screen:
+
+| Logo | Sideways travel | Vertical travel |
+|---|---|---|
+| 56x56 | 104 | 72 |
+| **64x64** | 96 | 64 |
+| 80x80 | 80 | 48 |
+| 96x96 | 64 | 32 |
+
+Tips for the artwork:
+
+- Use bold shapes. Thin lines and small text blur at this size.
+- Use a transparent or black background. Transparency becomes black, like the screen.
+- Draw it larger and crop it tight; the script scales it down.
+
+## Changing it
+
+```sh
+uv run tools/make_logo.py path/to/logo.png --size 64
+```
+
+`--size` is the longest side, from 16 to 128 (default 96). PNG, JPG and animated GIF work. GIFs
+are cut to at most 16 frames. With no image, the script makes a spinning record.
+
+The logo moves 1 pixel per frame. For a still image, the speed is `frame_ms` in
+`tools/make_logo.py` (81 ms, roughly 11 to 12 pixels a second); lower is faster. Rebuild
+`logo.bin` after changing it. An animated GIF moves at its own frame rate, 80 ms per frame at the
+fastest.
+
+To install it, bump `.VERSION`, commit, run `git push fork local-build:main`, then choose
+Config Menu > Update Code on the Micro and press Select when it asks.
