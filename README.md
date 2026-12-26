@@ -1,6 +1,44 @@
 # litestream
 Time Machine live music streaming for microcontroller
 
+## About This Fork
+
+This is [vikrum/litestream](https://github.com/vikrum/litestream), a fork of
+[eichblatt/litestream](https://github.com/eichblatt/litestream). It adds a screensaver and
+Sonos support to the live music app. **Config Menu > Update Code** installs from this fork.
+
+### Screensaver
+
+After 30 seconds of playing without a button press or knob turn, the 160x128 screen shows a
+full-screen animation. Touch any control to get the show back. This is the one on the device:
+
+<img src="screensaver/stealie-16-colors.gif" width="480" alt="Skeletons in top hats marching under a Steal Your Face skull, in 16 colors">
+
+The other versions are in [`screensaver/`](screensaver). They have more than the 16 colors the
+player supports, so they need converting before they can go on the device:
+
+| `stealie-parade.gif` | `stealie-32-colors.gif` |
+|---|---|
+| <img src="screensaver/stealie-parade.gif" width="320" alt="The same parade in full color"> | <img src="screensaver/stealie-32-colors.gif" width="320" alt="The same parade in 32 colors"> |
+| **`electric-parade.gif`** | **`parade.gif`** |
+| <img src="screensaver/electric-parade.gif" width="320" alt="Skeletons marching under a tie-dye skull"> | <img src="screensaver/parade.gif" width="320" alt="A skeleton in a striped top hat above a row of dancing bears"> |
+
+To use your own 160x128 GIF, see [tools/LOGO.md](tools/LOGO.md).
+
+### Sonos Support
+
+Play shows on a Sonos room on the same network. The speaker streams the show itself, and the
+device works as the remote control.
+
+1. Hold **Stop** for about a second to list the rooms.
+2. Turn the **Year** knob to a room and press **Select**. The choice is remembered.
+3. Press **Play/Pause** to start the show there.
+
+The buttons work as usual, and the screen follows changes made in the Sonos app. With the screen
+off, Rewind and FFwd turn the room down or up. Starting a show replaces that room's Sonos queue,
+and shows from Plex can't play on Sonos. See
+[Playing on Sonos](docs/interface_livemusic.md#playing-on-sonos) for the details.
+
 ## Firmware Compatibility
 
 If Classical requires firmware features missing from the device, an on-screen
