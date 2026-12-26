@@ -32,6 +32,7 @@ import archive_utils
 import board as tm
 import utils
 import plex
+import screensaver
 
 import audioPlayer
 
@@ -57,6 +58,7 @@ CONFIG_CHOICES = ["Artists", "Plex"]
 PLEX_COLLECTION_PREFIX = "Plex:"
 PLEX_COLLECTIONS = set()
 PLEX_COLLECTION_DATES = {}
+SAVER = screensaver.Screensaver()
 
 
 # --------------------------------------------------------------- Bboxes
@@ -338,10 +340,7 @@ def select_key_date(key_date, player, coll_dict, state, ntape, key_collection=No
     selected_vcs = vcs
     audio_pump(player, Nmax=3)  # Try to keep buffer filled.
     update_venue(selected_vcs)
-    selected_date_str = f"{int(selected_date[5:7]):2d}-{int(selected_date[8:10]):2d}-{selected_date[:4]}"
-    x0 = max(0, -10 + (tm.SCREEN_WIDTH - tm.tft.write_len(date_font, "01-01-2000")) // 2)
-    print(f"Writing selected date string {selected_date_str} to {x0},{selected_date_bbox.y0}.")
-    tm.write(selected_date_str, x0, selected_date_bbox.y0, date_font)
+    display_selected_date(selected_date)
     return selected_vcs, state
 
 
@@ -434,6 +433,13 @@ def main_loop(player, coll_dict, state):
             tm.screen_on_time = time.ticks_ms()
         elif time.ticks_diff(time.ticks_ms(), tm.screen_on_time) > (20 * 60_000):
             tm.power(0)
+
+        if SAVER.update(player):  # Before the handlers below, which draw over the restored screen.
+            if key_date == selected_date:
+                redraw_screen(player, key_date, selected_vcs, 1, state["selected_collection"], selected_date)
+            else:
+                nshows = len(get_shows(coll_dict, key_date))
+                redraw_screen(player, key_date, vcs, nshows, collection, selected_date)
 
         if pPlayPause_old != tm.pPlayPause.value():
             pPlayPause_old = tm.pPlayPause.value()
@@ -550,6 +556,7 @@ def main_loop(player, coll_dict, state):
                 pSelect_old = 1
                 select_press_time = time.ticks_ms() + 1_000
                 tape_choice = choose_tape(coll_dict, key_date)
+                SAVER.touch()  # The menus may have taken longer than the idle time.
                 if tape_choice[0] is None:
                     print("No collection selected. Returning to main loop.")
                     time.sleep(1)  # Let go of the stop button
@@ -600,7 +607,7 @@ def main_loop(player, coll_dict, state):
                 return
 
         vcs_line = ((time.ticks_ms() - select_press_time) // 12_000) % (1 + len(selected_vcs) // 16)
-        if (vcs == selected_vcs) & (vcs_line != pvcs_line):
+        if (vcs == selected_vcs) and (vcs_line != pvcs_line) and not SAVER.active:
             pvcs_line = vcs_line
             tm.clear_bbox(venue_bbox)
             startchar = min(15 * vcs_line, len(selected_vcs) - 16)
@@ -717,6 +724,22 @@ def display_staged_date(key_date):
     return
 
 
+def display_selected_date(selected_date):
+    selected_date_str = f"{int(selected_date[5:7]):2d}-{int(selected_date[8:10]):2d}-{selected_date[:4]}"
+    x0 = max(0, -10 + (tm.SCREEN_WIDTH - tm.tft.write_len(date_font, "01-01-2000")) // 2)
+    print(f"Writing selected date string {selected_date_str} to {x0},{selected_date_bbox.y0}.")
+    tm.write(selected_date_str, x0, selected_date_bbox.y0, date_font)
+
+
+def redraw_screen(player, key_date, vcs, nshows, collection, selected_date):
+    tm.clear_screen()
+    display_staged_date(key_date)
+    update_venue(vcs, nshows=nshows, collection=collection)
+    display_tracks(*player.track_names())
+    display_selected_date(selected_date)
+    update_display(player)
+
+
 def select_and_play_tape(key_date, player, coll_dict, state, ntape=0, collection=None, tape_id=None):
     print(f"select_and_play_tape: {key_date}, ntape {ntape}, collection {collection}, tape_id {tape_id}")
     selected_vcs, state = select_key_date(key_date, player, coll_dict, state, ntape, collection, tape_id=tape_id)
@@ -805,6 +828,8 @@ def update_display(player):
 
 def display_tracks(*track_names):
     print(f"in display_tracks {track_names}")
+    if SAVER.active:  # A new track started. redraw_screen will show it when the screensaver ends.
+        return
     tm.clear_bbox(tracklist_bbox)
     max_lines, rem = divmod(tracklist_bbox.height, pfont_small.HEIGHT)
     # tracklist_bbox.y0 += rem // 2

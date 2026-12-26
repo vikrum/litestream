@@ -37,6 +37,14 @@
             "github:vikrum/litestream/timemachine/livemusic.py"
         ],
         [
+            "screensaver.py",
+            "github:vikrum/litestream/timemachine/screensaver.py"
+        ],
+        [
+            "logo.bin",
+            "github:vikrum/litestream/timemachine/logo.bin"
+        ],
+        [
             "classical.py",
             "github:vikrum/litestream/timemachine/classical.py"
         ],
