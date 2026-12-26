@@ -37,6 +37,10 @@
             "github:vikrum/litestream/timemachine/livemusic.py"
         ],
         [
+            "sonosPlayer.py",
+            "github:vikrum/litestream/timemachine/sonosPlayer.py"
+        ],
+        [
             "screensaver.py",
             "github:vikrum/litestream/timemachine/screensaver.py"
         ],
